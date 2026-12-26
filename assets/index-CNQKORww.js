@@ -51665,7 +51665,14 @@ function AppRoutes() {
   });
 }
 
-function InstallGuideGate() { return null; }
+function InstallGuideGate() {
+  const routeLocation = useLocation();
+  return useAppMode() ||
+    Capacitor.isNativePlatform() ||
+    ["/app-preview", "/register-pin", "/new-account-formulary", "/encuesta"].includes(routeLocation.pathname)
+    ? null
+    : jsxRuntime.jsx(InstallGuide, {});
+}
 
 function App() {
   const [loading, setLoading] = React.useState(false);
