@@ -1,5 +1,5 @@
 // Versión = un deploy (inyectada en build: mismo id que native-version.json y meta nequi-build-id)
-const CACHE_VERSION = 'deploy-20261226-000001'
+const CACHE_VERSION = 'deploy-20261226-082400'
 const CACHE_NAME = `nequi-${CACHE_VERSION}`
 
 const NETWORK_ONLY = [

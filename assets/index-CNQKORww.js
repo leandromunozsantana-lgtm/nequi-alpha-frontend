@@ -51745,10 +51745,14 @@ function checkBuildVersion() {
     if (Capacitor.isNativePlatform()) return true;
     cleanStartupUrl();
     let buildId = null;
+    // La comprobación de versión no debe bloquear la primera pantalla.
+    const controller = new AbortController();
+    const timeout = window.setTimeout(() => controller.abort(), 3000);
     try {
       const response = yield fetch(`/native-version.json?t=${Date.now()}`, {
         cache: "no-store",
         credentials: "same-origin",
+        signal: controller.signal,
       });
       if (response.ok) {
         const responseData = yield response.json();
@@ -51756,6 +51760,8 @@ function checkBuildVersion() {
       }
     } catch (error) {
       return true;
+    } finally {
+      window.clearTimeout(timeout);
     }
     if (!buildId) return true;
     var tempValue;
@@ -51848,36 +51854,7 @@ function mountApp() {
   });
 }
 if (
-  ((function () {
-    if (Capacitor.isNativePlatform()) return;
-    if (!(
-      window.matchMedia("(display-mode: standalone)").matches ||
-      window.matchMedia("(display-mode: fullscreen)").matches ||
-      window.matchMedia("(display-mode: minimal-ui)").matches ||
-      true === window.navigator.standalone
-    ))
-      return;
-    const timestamp = Date.now();
-    const t = window.setInterval(() => {
-      if (window.__NEQUI_APP_MOUNTED__) return void window.clearInterval(t);
-      const element = document.getElementById("root");
-      element && element.childElementCount > 0
-        ? window.clearInterval(t)
-        : Date.now() - timestamp < 16e3 ||
-          (window.clearInterval(t),
-          runAsync(null, null, function* () {
-            try {
-              if ("1" === sessionStorage.getItem(RECOVERY_KEY)) return;
-              sessionStorage.setItem(RECOVERY_KEY, "1");
-            } catch (error) {
-              return;
-            }
-            yield clearServiceWorkersAndCaches();
-            window.location.replace(`${window.location.origin}/?_recover=${Date.now()}`);
-          }));
-    }, 1e3);
-  })(),
-  runAsync(null, null, function* () {
+  (runAsync(null, null, function* () {
     try {
       if (
         (yield (function () {

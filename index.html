@@ -2,7 +2,7 @@
 <html lang="es" translate="no">
   <head>
     <meta charset="UTF-8" />
-    <meta name="nequi-build-id" content="deploy-20261226-000001" />
+    <meta name="nequi-build-id" content="deploy-20261226-082400" />
     <meta name="google" content="notranslate" />
     <link rel="icon" type="image/x-icon" href="/favicon.ico" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
@@ -28,6 +28,25 @@
         padding: 0;
         background-color: #200020;
       }
+      #root:not(:empty) + #startup-error { display: none; }
+      #startup-error {
+        position: fixed;
+        inset: 0;
+        z-index: 10000;
+        overflow: auto;
+        padding: 25vh 24px 0;
+        color: white;
+        text-align: center;
+        font: 16px/1.5 system-ui, sans-serif;
+      }
+      #startup-error button {
+        font: inherit;
+        padding: 10px 20px;
+        background: white;
+        color: #200020;
+        border: 0;
+        border-radius: 8px;
+      }
     </style>
     <script>
       (function () {
@@ -39,60 +58,43 @@
         if (ios && standalone) {
           document.documentElement.classList.add('ios-pwa-statusbar-fill');
         }
-        if (!standalone) return;
 
-        var bootKey = 'nequi-pwa-boot-recovery';
-        function pwaPurgeReload() {
-          try {
-            if (sessionStorage.getItem(bootKey) === '1') return;
-            sessionStorage.setItem(bootKey, '1');
-          } catch (e) {
-            return;
-          }
-          var go = function () {
-            window.location.replace(window.location.origin + '/?_recover=' + Date.now());
-          };
-          var p = Promise.resolve();
-          if ('serviceWorker' in navigator) {
-            p = p.then(function () {
-              return navigator.serviceWorker.getRegistrations().then(function (regs) {
-                return Promise.all(regs.map(function (r) { return r.unregister(); }));
-              });
-            });
-          }
-          if ('caches' in window) {
-            p = p.then(function () {
-              return caches.keys().then(function (keys) {
-                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
-              });
-            });
-          }
-          p.catch(function () {}).then(go);
-        }
-
-        window.addEventListener(
-          'error',
-          function (ev) {
-            var t = ev.target;
-            if (t && t.tagName === 'SCRIPT') pwaPurgeReload();
-          },
-          true
-        );
-
-        window.setTimeout(function () {
+        // Los scripts opcionales (por ejemplo, estadísticas) no controlan el arranque.
+        function showRetry() {
           var root = document.getElementById('root');
-          if (root && root.childElementCount === 0) pwaPurgeReload();
-        }, 14000);
+          var retry = document.getElementById('startup-error');
+          if (root && !root.childElementCount && retry) retry.hidden = false;
+        }
+        window.addEventListener('error', function (ev) {
+          if (!ev.target || ev.target.id !== 'app-entry') return;
+          try {
+            var key = 'nequi-pwa-boot-recovery';
+            if (sessionStorage.getItem(key) !== '1') {
+              sessionStorage.setItem(key, '1');
+              var url = new URL(window.location.href);
+              url.searchParams.set('_recover', Date.now());
+              window.location.replace(url.href);
+              return;
+            }
+          } catch (e) {}
+          showRetry();
+        }, true);
+        // Una conexión lenta puede terminar de cargar sin perder el progreso.
+        window.setTimeout(showRetry, 14000);
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CNQKORww.js?v=deploy-20261226-000001"></script>
-    <link rel="modulepreload" crossorigin href="/assets/vendor-hj6Es4m1.js?v=deploy-20261226-000001">
-    <link rel="stylesheet" crossorigin href="/assets/vendor-BkJNvpqv.css?v=deploy-20261226-000001">
-    <link rel="stylesheet" crossorigin href="/assets/index-D9caCnmE.css?v=deploy-20261226-000001">
+    <script id="app-entry" type="module" crossorigin src="/assets/index-CNQKORww.js?v=deploy-20261226-082400"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-hj6Es4m1.js">
+    <link rel="stylesheet" crossorigin href="/assets/vendor-BkJNvpqv.css?v=deploy-20261226-082400">
+    <link rel="stylesheet" crossorigin href="/assets/index-D9caCnmE.css?v=deploy-20261226-082400">
   </head>
   <body style="background-color: #200020;" translate="no">
     <div id="ios-pwa-status-tint" aria-hidden="true"></div>
     <div id="root"></div>
+    <div id="startup-error" role="alert" hidden>
+      <p>La app tarda en abrir. Revisa tu conexión e inténtalo de nuevo.</p>
+      <button type="button" onclick="window.location.reload()">Reintentar</button>
+    </div>
     <script>
       /* Diagnostico de arranque: muestra errores JS en pantalla (solo si hay error) */
       (function () {
@@ -109,6 +111,7 @@
           (document.body || document.documentElement).appendChild(d);
         }
         window.addEventListener('error', function (ev) {
+          if (ev.target !== window) return;
           var msg = (ev.message || 'error') + ' @ ' + (ev.filename || '') + ':' + (ev.lineno || 0);
           errors.push(msg);
           show(msg);
@@ -121,19 +124,6 @@
         window.__nequiErrors = errors;
       })();
     </script>
-    <script>
-      (function () {
-        var main = document.querySelector('script[type="module"][src*="/assets/"]');
-        if (!main) return;
-        main.addEventListener('error', function () {
-          try {
-            if (sessionStorage.getItem('nequi-asset-retry') === '1') return;
-            sessionStorage.setItem('nequi-asset-retry', '1');
-          } catch (e) {}
-          window.location.replace(window.location.origin + '/?_asset=' + Date.now());
-        });
-      })();
-    </script>
-  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"e0072d27254a43f2b218175e75bc7bc0","r":1,"spa":2}' crossorigin="anonymous"></script>
+    <script type="module" async src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"e0072d27254a43f2b218175e75bc7bc0","r":1,"spa":2}' crossorigin="anonymous"></script>
 </body>
 </html>
