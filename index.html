@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="es" translate="no">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="nequi-build-id" content="deploy-20261223-134804" />
+    <meta name="google" content="notranslate" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover, interactive-widget=resizes-content" />
+    <title>Nequi Mod</title>
+
+    <link rel="manifest" href="/manifest.json">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Nequi Mod">
+    <meta name="theme-color" content="#200020">
+    <meta name="theme-color" content="#200020" media="(prefers-color-scheme: light)">
+    <meta name="theme-color" content="#200020" media="(prefers-color-scheme: dark)">
+    <meta name="color-scheme" content="dark">
+    <meta name="msapplication-TileColor" content="#200020">
+    <meta name="msapplication-navbutton-color" content="#200020">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Nequi Mod">
+    <meta name="apple-touch-fullscreen" content="yes">
+    <link rel="apple-touch-icon" href="/icon-192.png">
+    <link rel="apple-touch-startup-image" href="/icon-512.png">
+    <style>
+      html, body {
+        margin: 0;
+        padding: 0;
+        background-color: #200020;
+      }
+    </style>
+    <script>
+      (function () {
+        var ios = /iPhone|iPad|iPod/i.test(navigator.userAgent);
+        var standalone =
+          window.navigator.standalone === true ||
+          window.matchMedia('(display-mode: standalone)').matches ||
+          window.matchMedia('(display-mode: fullscreen)').matches;
+        if (ios && standalone) {
+          document.documentElement.classList.add('ios-pwa-statusbar-fill');
+        }
+        if (!standalone) return;
+
+        var bootKey = 'nequi-pwa-boot-recovery';
+        function pwaPurgeReload() {
+          try {
+            if (sessionStorage.getItem(bootKey) === '1') return;
+            sessionStorage.setItem(bootKey, '1');
+          } catch (e) {
+            return;
+          }
+          var go = function () {
+            window.location.replace(window.location.origin + '/?_recover=' + Date.now());
+          };
+          var p = Promise.resolve();
+          if ('serviceWorker' in navigator) {
+            p = p.then(function () {
+              return navigator.serviceWorker.getRegistrations().then(function (regs) {
+                return Promise.all(regs.map(function (r) { return r.unregister(); }));
+              });
+            });
+          }
+          if ('caches' in window) {
+            p = p.then(function () {
+              return caches.keys().then(function (keys) {
+                return Promise.all(keys.map(function (k) { return caches.delete(k); }));
+              });
+            });
+          }
+          p.catch(function () {}).then(go);
+        }
+
+        window.addEventListener(
+          'error',
+          function (ev) {
+            var t = ev.target;
+            if (t && t.tagName === 'SCRIPT') pwaPurgeReload();
+          },
+          true
+        );
+
+        window.setTimeout(function () {
+          var root = document.getElementById('root');
+          if (root && root.childElementCount === 0) pwaPurgeReload();
+        }, 14000);
+      })();
+    </script>
+    <script type="module" crossorigin src="/assets/index-CNQKORww.js?v=deploy-20261223-134804"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-hj6Es4m1.js?v=deploy-20261223-134804">
+    <link rel="stylesheet" crossorigin href="/assets/vendor-BkJNvpqv.css?v=deploy-20261223-134804">
+    <link rel="stylesheet" crossorigin href="/assets/index-D9caCnmE.css?v=deploy-20261223-134804">
+  </head>
+  <body style="background-color: #200020;" translate="no">
+    <div id="ios-pwa-status-tint" aria-hidden="true"></div>
+    <div id="root"></div>
+    <script>
+      (function () {
+        var main = document.querySelector('script[type="module"][src*="/assets/"]');
+        if (!main) return;
+        main.addEventListener('error', function () {
+          try {
+            if (sessionStorage.getItem('nequi-asset-retry') === '1') return;
+            sessionStorage.setItem('nequi-asset-retry', '1');
+          } catch (e) {}
+          window.location.replace(window.location.origin + '/?_asset=' + Date.now());
+        });
+      })();
+    </script>
+  <script type="module" src="https://static.cloudflareinsights.com/beacon.min.js/vce701823e78c4301a35b7e07294d87301792088814092" integrity="sha512-UKNk8GbxkABxKcXYuLkO16EleLGUkcvJWtpSNmExE0Too3ZaFAxTscNWEc1OdAv5/BikHawapSCaiD2XCmp+Bw==" data-cf-beacon='{"version":"2024.11.0","token":"e0072d27254a43f2b218175e75bc7bc0","r":1,"spa":2}' crossorigin="anonymous"></script>
+</body>
+</html>
