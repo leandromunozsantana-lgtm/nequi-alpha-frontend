@@ -405,7 +405,7 @@ function prepareSplashAnimation(animation) {
 const SplashScreen = () => {
   var tempValue;
   const appMode = useAppMode();
-  const showSplash = appMode || isInstalledDisplayMode() || Capacitor.isNativePlatform() || false;
+  const showSplash = true;
   const animationSource = null != (tempValue = splashAnimations[selectedSplashKey]) ? tempValue : splashDefaultData;
   const animationData = React.useMemo(() => prepareSplashAnimation(animationSource), [animationSource]);
   const animationSize = React.useMemo(() => {
@@ -478,8 +478,7 @@ const SplashScreen = () => {
       );
   }, [isIosWebApp, showSplash]);
   const handler = () => {
-    (isInstalledDisplayMode() || Capacitor.isNativePlatform()) &&
-      routerRef.current.push("/login", "none", "replace");
+    routerRef.current.push("/login", "none", "replace");
   };
   if (
     (React.useEffect(() => {
