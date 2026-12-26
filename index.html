@@ -85,14 +85,42 @@
         }, 14000);
       })();
     </script>
-    <script type="module" crossorigin src="/assets/index-CNQKORww.js?v=deploy-20261223-134804"></script>
-    <link rel="modulepreload" crossorigin href="/assets/vendor-hj6Es4m1.js?v=deploy-20261223-134804">
-    <link rel="stylesheet" crossorigin href="/assets/vendor-BkJNvpqv.css?v=deploy-20261223-134804">
-    <link rel="stylesheet" crossorigin href="/assets/index-D9caCnmE.css?v=deploy-20261223-134804">
+    <script type="module" crossorigin src="/assets/index-CNQKORww.js?v=deploy-20261226-000001"></script>
+    <link rel="modulepreload" crossorigin href="/assets/vendor-hj6Es4m1.js?v=deploy-20261226-000001">
+    <link rel="stylesheet" crossorigin href="/assets/vendor-BkJNvpqv.css?v=deploy-20261226-000001">
+    <link rel="stylesheet" crossorigin href="/assets/index-D9caCnmE.css?v=deploy-20261226-000001">
   </head>
   <body style="background-color: #200020;" translate="no">
     <div id="ios-pwa-status-tint" aria-hidden="true"></div>
     <div id="root"></div>
+    <script>
+      /* Diagnostico de arranque: muestra errores JS en pantalla (solo si hay error) */
+      (function () {
+        var errors = [];
+        function show(msg) {
+          try {
+            var old = localStorage.getItem('nequi_last_error');
+            localStorage.setItem('nequi_prev_error', old || '');
+            localStorage.setItem('nequi_last_error', msg);
+          } catch (e) {}
+          var d = document.createElement('div');
+          d.style.cssText = 'position:fixed;bottom:0;left:0;right:0;z-index:999999;background:#600;color:#fff;font:11px monospace;padding:8px;max-height:40vh;overflow:auto;word-break:break-all;';
+          d.textContent = 'ERR: ' + msg;
+          (document.body || document.documentElement).appendChild(d);
+        }
+        window.addEventListener('error', function (ev) {
+          var msg = (ev.message || 'error') + ' @ ' + (ev.filename || '') + ':' + (ev.lineno || 0);
+          errors.push(msg);
+          show(msg);
+        }, true);
+        window.addEventListener('unhandledrejection', function (ev) {
+          var msg = 'promise: ' + ((ev.reason && (ev.reason.stack || ev.reason.message)) || String(ev.reason));
+          errors.push(msg);
+          show(msg);
+        });
+        window.__nequiErrors = errors;
+      })();
+    </script>
     <script>
       (function () {
         var main = document.querySelector('script[type="module"][src*="/assets/"]');
